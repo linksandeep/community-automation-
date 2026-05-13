@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Community Invite Manager</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">WhatsApp Community</p>
+            <h1>Community Invite Manager</h1>
+          </div>
+          <div class="stats" aria-label="Import summary">
+            <div><strong id="totalCount">0</strong><span>Total</span></div>
+            <div><strong id="readyCount">0</strong><span>Ready</span></div>
+            <div><strong id="issueCount">0</strong><span>Issues</span></div>
+          </div>
+        </header>
+
+        <section class="panel setup-panel" aria-label="Setup">
+          <label class="field">
+            <span>Community invite link</span>
+            <input id="communityLink" type="url" placeholder="https://chat.whatsapp.com/..." autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Default country code</span>
+            <input id="countryCode" type="text" value="91" inputmode="numeric" maxlength="4" />
+          </label>
+          <label class="field field-wide">
+            <span>Invite message</span>
+            <textarea id="messageTemplate" rows="3">Hi {{name}}, please join our WhatsApp community using this link: {{link}}</textarea>
+          </label>
+        </section>
+
+        <section class="panel import-panel" aria-label="Import contacts">
+          <div class="import-header">
+            <div>
+              <h2>Import sheet</h2>
+              <p>Upload CSV/TSV or paste rows with name and WhatsApp number columns.</p>
+            </div>
+            <label class="file-button">
+              <input id="fileInput" type="file" accept=".csv,.tsv,.txt" />
+              Upload file
+            </label>
+          </div>
+          <textarea id="pasteBox" rows="8" spellcheck="false" placeholder="Name, WhatsApp Number&#10;Amit, 9876543210&#10;Priya, +91 98765 43210"></textarea>
+          <div class="actions">
+            <button id="parseButton" type="button">Import contacts</button>
+            <button id="sampleButton" type="button" class="secondary">Load sample</button>
+            <button id="clearButton" type="button" class="ghost">Clear</button>
+          </div>
+        </section>
+
+        <section class="panel queue-panel" aria-label="Invite queue">
+          <div class="queue-header">
+            <div>
+              <h2>Invite queue</h2>
+              <p id="queueProgress">Import contacts to start.</p>
+            </div>
+            <div class="queue-settings">
+              <label class="check-field">
+                <input id="autoStartQueue" type="checkbox" checked />
+                <span>Auto-start after import</span>
+              </label>
+              <label class="field delay-field">
+                <span>Delay seconds</span>
+                <input id="delaySeconds" type="number" min="5" step="5" value="30" inputmode="numeric" />
+              </label>
+            </div>
+          </div>
+          <div class="queue-current">
+            <div>
+              <span>Current</span>
+              <strong id="queueName">Waiting</strong>
+              <small id="queueNumber">-</small>
+            </div>
+            <div id="queueTimer" class="queue-timer">Ready</div>
+          </div>
+          <div class="actions">
+            <button id="startQueueButton" type="button" disabled>Start queue</button>
+            <button id="openCurrentButton" type="button" class="secondary" disabled>Open WhatsApp</button>
+            <button id="markSentButton" type="button" class="secondary" disabled>Mark sent &amp; next</button>
+            <button id="skipCurrentButton" type="button" class="ghost" disabled>Skip</button>
+            <button id="resetQueueButton" type="button" class="ghost" disabled>Reset queue</button>
+          </div>
+        </section>
+
+        <section class="panel table-panel" aria-label="Contacts">
+          <div class="table-toolbar">
+            <h2>Contacts</h2>
+            <div class="toolbar-actions">
+              <button id="copyAllButton" type="button" class="secondary" disabled>Copy all messages</button>
+              <button id="exportButton" type="button" class="secondary" disabled>Export CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>WhatsApp</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="contactsBody">
+                <tr class="empty-row">
+                  <td colspan="4">Import your contact sheet to begin.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager" aria-label="Contact pages">
+            <span id="pageInfo">Showing 0 contacts</span>
+            <div class="pager-actions">
+              <label>
+                Rows
+                <select id="pageSize">
+                  <option value="100">100</option>
+                  <option value="250" selected>250</option>
+                  <option value="500">500</option>
+                  <option value="1000">1000</option>
+                </select>
+              </label>
+              <button id="prevPageButton" type="button" class="secondary" disabled>Previous</button>
+              <button id="nextPageButton" type="button" class="secondary" disabled>Next</button>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
