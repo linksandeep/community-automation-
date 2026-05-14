@@ -21,6 +21,17 @@
           </div>
         </header>
 
+        <section class="panel connection-panel" aria-label="WhatsApp Connection">
+          <div class="connection-status">
+             <div id="connectionStatusIndicator" class="status-indicator warning"></div>
+             <h2 id="connectionStatusText">Checking WhatsApp Status...</h2>
+          </div>
+          <div id="qrCodeContainer" class="qr-container" style="display: none;">
+             <img id="qrCodeImage" alt="WhatsApp QR Code" />
+             <p>Scan this QR code with WhatsApp on your phone to connect.</p>
+          </div>
+        </section>
+
         <section class="panel setup-panel" aria-label="Setup">
           <label class="field">
             <span>Community invite link</span>

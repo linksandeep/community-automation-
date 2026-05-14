@@ -3,3 +3,6 @@ backup-qr-bot-files/
 .DS_Store
 *.log
 .env
+baileys_auth/
+whatsapp-session/
+uploads/

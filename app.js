@@ -44,7 +44,49 @@ const els = {
   readyCount: document.querySelector("#readyCount"),
   issueCount: document.querySelector("#issueCount"),
   toast: document.querySelector("#toast"),
+  connectionStatusIndicator: document.querySelector("#connectionStatusIndicator"),
+  connectionStatusText: document.querySelector("#connectionStatusText"),
+  qrCodeContainer: document.querySelector("#qrCodeContainer"),
+  qrCodeImage: document.querySelector("#qrCodeImage"),
 };
+
+let isWhatsAppConnected = false;
+
+// --- POLLING LOGIC ---
+async function pollStatus() {
+  try {
+    const res = await fetch('http://localhost:3000/api/status');
+    const data = await res.json();
+    isWhatsAppConnected = data.isConnected;
+    
+    if (isWhatsAppConnected) {
+      if (els.connectionStatusIndicator) els.connectionStatusIndicator.className = 'status-indicator success';
+      if (els.connectionStatusText) els.connectionStatusText.textContent = 'Connected to WhatsApp';
+      if (els.qrCodeContainer) els.qrCodeContainer.style.display = 'none';
+      
+      const pending = state.contacts.filter(c => c.status === "Ready" && !c.sent && !c.skipped).length;
+      if (els.startQueueButton.disabled && pending > 0 && !state.queue.active) {
+        els.startQueueButton.disabled = false;
+      }
+    } else {
+      if (els.connectionStatusIndicator) els.connectionStatusIndicator.className = 'status-indicator warning';
+      if (els.connectionStatusText) els.connectionStatusText.textContent = 'Waiting for WhatsApp connection...';
+      if (els.qrCodeImage && data.qrCode) {
+        els.qrCodeImage.src = `data:image/png;base64,${data.qrCode}`;
+        if (els.qrCodeContainer) els.qrCodeContainer.style.display = 'block';
+      }
+      els.startQueueButton.disabled = true;
+    }
+  } catch (err) {
+    if (els.connectionStatusIndicator) els.connectionStatusIndicator.className = 'status-indicator danger';
+    if (els.connectionStatusText) els.connectionStatusText.textContent = 'Backend server not running';
+    if (els.qrCodeContainer) els.qrCodeContainer.style.display = 'none';
+    els.startQueueButton.disabled = true;
+  }
+}
+
+setInterval(pollStatus, 3000);
+pollStatus();
 
 const sampleRows = `Name,WhatsApp Number
 Amit Sharma,9876543210
@@ -224,9 +266,42 @@ function startQueueTimer() {
     if (state.queue.remainingSeconds <= 0) {
       state.queue.remainingSeconds = 0;
       clearQueueTimer();
+      sendSingleInvite(state.contacts[state.queue.currentIndex]);
+    } else {
+      renderQueue();
     }
-    renderQueue();
   }, 1000);
+}
+
+async function sendSingleInvite(contact) {
+  els.queueTimer.textContent = "SENDING...";
+  els.queueTimer.style.color = "#087046";
+  
+  try {
+    const res = await fetch('http://localhost:3000/api/send-single-invite', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contact: contact,
+        message: getMessage(contact)
+      })
+    });
+    
+    const data = await res.json();
+    if (data.success) {
+      contact.sent = true;
+      showToast(`Sent to ${contact.name}`);
+    } else {
+      contact.status = "Failed: " + (data.error || "Unknown error");
+      showToast(`Failed sending to ${contact.name}`);
+    }
+  } catch (err) {
+    contact.status = "Network Error";
+    showToast(`Network error for ${contact.name}`);
+  }
+  
+  moveQueueToNext();
+  renderContacts();
 }
 
 function moveQueueToNext() {

@@ -489,3 +489,46 @@ select {
     width: 100%;
   }
 }
+
+/* Connection Panel */
+.connection-panel {
+  text-align: center;
+  padding: 24px;
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.connection-status h2 {
+  margin: 0;
+}
+
+.status-indicator {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.status-indicator.warning {
+  background: var(--warning);
+}
+
+.status-indicator.success {
+  background: var(--accent);
+}
+
+.status-indicator.danger {
+  background: var(--danger);
+}
+
+.qr-container img {
+  max-width: 264px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 12px 0;
+}
